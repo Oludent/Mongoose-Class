@@ -18,7 +18,7 @@ exports.authenticate = async(req, res, next) =>{
 
         const decodedToken = await jwt.verify(token, process.env.JWT_SECRET)
 
-        const user = await userModel.findById(decodedToken._id)
+        const user = await userModel.findById(decodedToken.id)
 
         if(!user){
             return res.status(401).json({
@@ -29,6 +29,9 @@ exports.authenticate = async(req, res, next) =>{
         req.user = decodedToken
         next()
     } catch (error) {
+        if(error instanceof jwt.TokenExpiredError || error instanceof jwt.JsonWebTokenError){
+            message: `Session expired, please login again`
+        }
         res.status(500).json({
             message: error.message
         })
